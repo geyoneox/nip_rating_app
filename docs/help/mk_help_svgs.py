@@ -100,11 +100,11 @@ b = [box(250, 120, 500, 330, '#fff', LINE, 10), text(274, 156, 'New Validation',
 imgs['02-new-validation'] = frame('VIN Validation - Runs', 'runs', b, 'New Validation: 1 choose the file, 2 Start Extraction')
 
 # 3 extraction
-b = [button(116, 82, 'Back to Runs', 'outlined', w=130),
+b = [button(828, 82, 'Back to Runs', 'outlined', w=130),
      box(116, 136, 842, 92, '#e8f0fe', '#c5d8fb', 6), text(136, 164, 'Extraction is in progress. This view will refresh automatically.', 14, BLUE, 500),
      '<rect x="136" y="180" width="800" height="8" rx="4" fill="#c5d8fb"/><rect x="136" y="180" width="420" height="8" rx="4" fill="%s"/>' % BLUE,
      text(136, 212, '25/47 parts read', 12, GREY), callout(116, 136, 842, 92, 1),
-     box(116, 250, 842, 46, '#fff', LINE, 6), text(136, 279, 'Extraction read 24 pages in 5 parts in 40 s   v', 14, '#1f2933', 500), callout(116, 250, 842, 46, 2),
+     box(116, 250, 842, 46, '#fff', LINE, 6), text(136, 279, 'Extraction read 24 pages in 5 parts in 40 s', 14, '#1f2933', 500), callout(116, 250, 842, 46, 2),
      text(136, 330, 'Vehicles  - Base kept: 42 rows from AUTO, VEH SCHED', 12, GREY),
      text(136, 352, 'Equipment (IM) - Base kept: 18 rows from IM', 12, GREY)]
 imgs['03-extraction'] = frame('Sample Fleet Application.pdf', 'runs', b, 'Run page: 1 progress while extracting, 2 summary of what was read once it finishes')
@@ -162,4 +162,5 @@ imgs['08-help-button'] = frame('VIN Validation - Runs', 'runs', b, '1 The ? butt
 for name, svg in imgs.items():
     open(os.path.join(OUT, name + '.svg'), 'w', encoding='utf-8').write(svg)
 print(sorted(os.listdir(OUT)))
+
 

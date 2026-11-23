@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIP Rating demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  :root { --navy: #0b4a5e; --blue: #00a0e3; --orange: #c4511a; --ink: #3b4450; --grey: #f3f4f6; --line: #e3e6ea; --sky: #e8f6fd; --skyline: #7fcdf0; }
+  html, body { margin: 0; padding: 0; font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  .slide { width: 13.333in; height: 7.5in; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  h1 { position: absolute; left: 0.7in; top: 0.45in; margin: 0; font-size: 34pt; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+  .badge { position: absolute; right: 0.1in; bottom: 0.1in; width: 0.95in; height: 0.95in; display: block; }
+  .badge.left { left: 0.1in; right: auto; }
+  .wave-tr { position: absolute; right: -0.4in; top: -0.9in; width: 3.2in; height: 2.2in; border-radius: 0 0 0 70%; background: linear-gradient(200deg, #6a6ff0 0%, #79b8ff 55%, #b6e3ff 100%); transform: rotate(-12deg); opacity: 0.85; }
+  .wave-big-tl { position: absolute; left: -1in; top: -1.2in; width: 4.6in; height: 3.2in; border-radius: 0 0 70% 30%; background: linear-gradient(160deg, #5a63e8 0%, #6fb8ff 55%, #c3e9ff 100%); transform: rotate(-18deg); }
+  .wave-big-br { position: absolute; right: -1.1in; bottom: -1.3in; width: 5.2in; height: 3.4in; border-radius: 60% 0 0 0; background: linear-gradient(20deg, #5a63e8 0%, #6fb8ff 55%, #c3e9ff 100%); transform: rotate(-14deg); }
+  /* screen + callouts layout */
+  .shot { position: absolute; left: 0.62in; top: 1.45in; width: 9.2in; height: 4.95in; border: 2px solid #d5dbe1; background: #f3f5f7; display: flex; align-items: center; justify-content: center; }
+  .shot img { max-width: 100%; max-height: 100%; display: block; }
+  .shot .tag { position: absolute; left: 8px; bottom: 6px; font-size: 8pt; color: #7a8590; background: rgba(255,255,255,0.85); padding: 1px 6px; border-radius: 3px; }
+  .callouts { position: absolute; left: 10.2in; top: 1.45in; width: 2.9in; }
+  .callout { border-left: 6px solid var(--blue); padding: 0.02in 0 0.02in 0.14in; margin-bottom: 0.38in; }
+  .callout b { display: block; font-size: 15pt; color: var(--navy); font-weight: 700; }
+  .callout span { display: block; font-size: 11.5pt; margin-top: 4px; }
+  .demo { position: absolute; left: 10.25in; top: 5.82in; width: 3.0in; height: 0.58in; border: 1.5px solid var(--orange); border-radius: 8px; text-align: center; line-height: 0.55in; font-weight: 700; color: var(--navy); font-size: 12pt; }
+  .demo em { font-style: normal; color: var(--orange); margin-right: 6px; }
+  /* cards */
+  .cols { position: absolute; left: 0.62in; top: 1.45in; right: 0.62in; display: flex; gap: 0.5in; align-items: stretch; }
+  .col { flex: 1; border: 1.5px solid var(--skyline); border-radius: 0 0 26px 26px; background: var(--sky); min-height: 4.2in; }
+  .col h3 { margin: 0; background: var(--navy); color: #fff; font-size: 15pt; text-align: center; padding: 0.16in; border-radius: 6px 6px 0 0; }
+  .col.accent h3 { background: var(--blue); }
+  .col ul { margin: 0.25in 0.25in; padding-left: 0.2in; font-size: 14pt; line-height: 1.35; }
+  .col li { margin-bottom: 0.1in; }
+  .arrow { position: absolute; width: 0; height: 0; border-top: 0.22in solid transparent; border-bottom: 0.22in solid transparent; border-left: 0.26in solid var(--orange); top: 3.4in; }
+  .footer-band { position: absolute; left: 0.62in; right: 0.62in; top: 6.1in; background: var(--grey); border: 1px solid var(--line); border-radius: 6px; padding: 0.16in; text-align: center; font-size: 12pt; }
+  .footer-band b { color: var(--navy); }
+  .cards { position: absolute; left: 0.62in; right: 0.62in; top: 1.5in; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; }
+  .card { background: var(--grey); border-radius: 0 0 22px 22px; border-top: 8px solid var(--blue); padding: 0.3in; min-height: 1.7in; }
+  .card b { display: block; color: var(--navy); font-size: 17pt; font-weight: 700; margin-bottom: 6px; }
+  .card span, .card li { font-size: 12.5pt; line-height: 1.4; }
+  .card ul { margin: 0.05in 0 0; padding-left: 0.2in; }
+  /* funnel */
+  .funnel { position: absolute; left: 0.62in; top: 1.55in; right: 0.4in; display: flex; }
+  .step { flex: 1; position: relative; }
+  .chev { height: 1.0in; background: var(--navy); color: #fff; font-weight: 700; font-size: 14pt; display: flex; align-items: center; padding-left: 0.3in; clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%, 15% 50%); }
+  .step:first-child .chev { clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%); padding-left: 0.12in; }
+  .step.light .chev { background: var(--blue); }
+  .step p { margin: 0.14in 0.25in 0 0.12in; font-size: 11.5pt; line-height: 1.35; }
+  .rule { position: absolute; left: 0.62in; right: 0.62in; top: 3.75in; height: 5px; background: #66c8f2; }
+  .note { position: absolute; left: 0.62in; right: 0.62in; top: 3.95in; font-size: 13.5pt; }
+  .note b { color: var(--orange); }
+  /* map grid */
+  .map { position: absolute; left: 0.62in; right: 0.62in; top: 1.45in; display: grid; grid-template-columns: 1fr 1fr; gap: 0.13in 0.3in; }
+  .map div { border: 1px solid var(--line); background: var(--grey); border-radius: 6px; padding: 0.2in 0.22in; font-size: 13.5pt; }
+  .map div:nth-child(4n+3), .map div:nth-child(4n+4) { background: #fff; }
+  .map em { font-style: normal; color: var(--orange); font-weight: 700; margin-right: 10px; }
+  .map b { color: var(--navy); margin-right: 10px; }
+  .map span { font-size: 11pt; }
+  /* title */
+  .t-org { position: absolute; top: 1.85in; width: 100%; text-align: center; font-weight: 700; font-size: 14pt; color: #4a4f55; }
+  .t-main { position: absolute; top: 2.55in; width: 100%; text-align: center; font-weight: 800; font-size: 60pt; color: var(--navy); }
+  .t-sub { position: absolute; top: 3.75in; width: 100%; text-align: center; font-size: 24pt; color: var(--blue); }
+  .t-date { position: absolute; top: 4.75in; width: 100%; text-align: center; font-size: 13pt; }
+  .thanks { position: absolute; top: 3.0in; width: 100%; text-align: center; font-weight: 800; font-size: 56pt; color: var(--navy); }
+  .site { position: absolute; bottom: 0.25in; width: 100%; text-align: center; font-weight: 700; font-size: 18pt; color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- 1 Title -->
+<section class="slide">
+  <div class="wave-big-tl"></div><div class="wave-big-br"></div>
+  <div class="t-org">NIP GROUP</div>
+  <div class="t-main">NIP Rating</div>
+  <div class="t-sub">From a tabbed application to rating inputs</div>
+  <div class="t-date">November 20, 2026</div>
+  <img class="badge left" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 2 Overview -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>NIP Rating: every application, ready to rate</h1>
+  <div class="cols">
+    <div class="col"><h3>What the assistant uploads</h3><ul>
+      <li>Tabbed applications as PDF</li><li>Vehicle and equipment lists as Excel (.xlsx, .xls)</li>
+      <li>ACORD forms, vehicle schedules, IM schedules, driver lists</li><li>Base and revised (_WKST) versions</li></ul></div>
+    <div class="col"><h3>Read and checked</h3><ul>
+      <li>Bookmarked sections read in parallel with AI</li><li>VINs cleaned and check-digit verified</li>
+      <li>Every VIN checked in PriceDigest</li><li>Duplicates, trailers and summary lines handled</li><li>Every change kept with the original value</li></ul></div>
+    <div class="col accent"><h3>Ready for the underwriter</h3><ul>
+      <li>Class code, original cost new, deductibles</li><li>BA and IM worksheets in NIP's templates</li>
+      <li>Drivers CSV</li><li>Failures explained and easy to fix</li></ul></div>
+  </div>
+  <div class="arrow" style="left:4.55in"></div><div class="arrow" style="left:8.6in"></div>
+  <div class="footer-band"><b>Built on TaruviBase:</b> data, files, access policy, functions, APIs &nbsp;·&nbsp; Google Gemini for reading &nbsp;·&nbsp; PriceDigest for VIN values</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 3 Demo map -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Demo scripts, mapped to this walkthrough</h1>
+  <div class="map">
+    <div><em>DEMO-01</em><b>Find and open runs</b><span>slide 5</span></div>
+    <div><em>DEMO-02</em><b>Upload an application</b><span>slide 6</span></div>
+    <div><em>DEMO-03</em><b>Extraction and its summary</b><span>slides 4, 7</span></div>
+    <div><em>DEMO-04</em><b>VIN validation dashboard</b><span>slide 8</span></div>
+    <div><em>DEMO-05</em><b>Failures and corrections</b><span>slide 9</span></div>
+    <div><em>DEMO-06</em><b>Equipment and drivers</b><span>slide 10</span></div>
+    <div><em>DEMO-07</em><b>People, roles and reference data</b><span>slide 11</span></div>
+    <div><em>DEMO-08</em><b>Help guide in the app</b><span>slide 12</span></div>
+    <div><em>DEMO-09</em><b>Security and controls</b><span>slide 13</span></div>
+  </div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 4 Funnel -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>The flow: upload to worksheet</h1>
+  <div class="funnel" style="top:2.1in">
+    <div class="step"><div class="chev">1 Upload</div><p>PDF or Excel, up to 50 MB, into a private folder</p></div>
+    <div class="step"><div class="chev">2 Extract</div><p>Bookmarked sections read by Gemini, 6 parts at a time</p></div>
+    <div class="step"><div class="chev">3 Clean</div><p>VIN fixes, duplicates, trailers, garaging from premises</p></div>
+    <div class="step"><div class="chev">4 Validate</div><p>VINs checked in PriceDigest, 50 per batch</p></div>
+    <div class="step light"><div class="chev">5 Rate</div><p>Class code, OCN and deductibles per program</p></div>
+    <div class="step light"><div class="chev">6 Export</div><p>BA and IM worksheets, drivers CSV</p></div>
+  </div>
+  <div class="rule" style="top:4.6in"></div>
+  <div class="note" style="top:4.85in"><b>A person stays in control:</b> every value can be corrected in place, every automatic change keeps the original, and the rating is recalculated at once.</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 5 Runs -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Runs: every application in one list</h1>
+  <div class="shot"><img src="../../public/help/img/01-runs-list.svg" alt="Runs page"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>One run per file</b><span>Status, insured and vehicle count</span></div>
+    <div class="callout"><b>Search and filter</b><span>File, insured, status, dates</span></div>
+    <div class="callout"><b>Own runs or all</b><span>Users see theirs, reviewers see all</span></div>
+    <div class="callout"><b>Start in one click</b><span>New Validation</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-01</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 6 Upload -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Upload: one file, one run</h1>
+  <div class="shot"><img src="../../public/help/img/02-new-validation.svg" alt="New Validation window"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>PDF or Excel</b><span>.pdf, .xlsx, .xls up to 50 MB</span></div>
+    <div class="callout"><b>Private by default</b><span>Stored in the uploader's folder</span></div>
+    <div class="callout"><b>Extraction starts at once</b><span>No waiting on the page</span></div>
+    <div class="callout"><b>Retry if it fails</b><span>Reason shown in plain words</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-02</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 7 Extraction -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Extraction: only the pages that matter</h1>
+  <div class="shot"><img src="../../public/help/img/03-extraction.svg" alt="Extraction progress and summary"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>Bookmarks drive the plan</b><span>AUTO, VEH SCHED, IM, DRIVERS, ACORD</span></div>
+    <div class="callout"><b>Base or revised</b><span>Version with more rows kept, shown</span></div>
+    <div class="callout"><b>Missing VINs re-read</b><span>Checked against the page text</span></div>
+    <div class="callout"><b>Nothing silently lost</b><span>Unread pages listed on the run</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-03</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 8 Dashboard -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>VIN validation status, at a glance</h1>
+  <div class="shot"><img src="../../public/help/img/04-vehicles-dashboard.svg" alt="AUTO tab dashboard"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>What was sent, and why not</b><span>Duplicates, invalid, blank, trailers</span></div>
+    <div class="callout"><b>Passed, failed, pending</b><span>Updates as results arrive</span></div>
+    <div class="callout"><b>Trailers kept apart</b><span>Application values, not PriceDigest</span></div>
+    <div class="callout"><b>Retry only what failed</b><span>Or validate selected VINs</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-04</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 9 Failures -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Failures explained, fixed in place</h1>
+  <div class="shot"><img src="../../public/help/img/05-failures-and-edits.svg" alt="Failure filters and editing"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>Filter by reason</b><span>One click on a failure pill</span></div>
+    <div class="callout"><b>Check digit guard</b><span>Misread VINs fixed or flagged</span></div>
+    <div class="callout"><b>Correct a cell</b><span>Original kept, rating recalculated</span></div>
+    <div class="callout"><b>Every change on record</b><span>Who, when, before and after</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-05</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 10 IM and drivers -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Equipment and drivers</h1>
+  <div class="cards">
+    <div class="card"><b>IM schedule</b><ul><li>Description, model year, serial, amount</li><li>Repeated items listed once</li><li>Worksheet copies read only when needed</li></ul></div>
+    <div class="card"><b>Drivers</b><ul><li>Names, date of birth, licence</li><li>Implausible ages and repeats removed</li><li>Insured details at the top</li></ul></div>
+    <div class="card"><b>Insured and premises</b><ul><li>Read from the ACORD forms</li><li>Premises fill missing garaging addresses</li><li>Each fill recorded</li></ul></div>
+  </div>
+  <div class="footer-band" style="top:4.2in"><b>Example:</b> one application listed its equipment twice, once as the schedule and once as a 408-page asset inventory. NIP Rating keeps the 65 scheduled items.</div>
+  <div class="demo" style="left:0.62in;top:5.2in"><em>Demo</em>DEMO-06</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 12 Admin -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Admin: people, roles and rules</h1>
+  <div class="shot"><img src="../../public/help/img/07-admin-people.svg" alt="People and roles"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>Roles in one place</b><span>User, Reviewer, Admin</span></div>
+    <div class="callout"><b>New users ready</b><span>User role on first sign-in</span></div>
+    <div class="callout"><b>Reference data</b><span>Programs, OCN, class codes</span></div>
+    <div class="callout"><b>No code release</b><span>Templates and settings edited here</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-07</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 13 Help -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Help guide, one click away</h1>
+  <div class="shot"><img src="../../public/help/img/08-help-button.svg" alt="Help button"><div class="tag">Illustration with sample data</div></div>
+  <div class="callouts">
+    <div class="callout"><b>Next to the profile</b><span>The ? button in the top bar</span></div>
+    <div class="callout"><b>Step by step</b><span>Upload to export, with pictures</span></div>
+    <div class="callout"><b>Roles explained</b><span>Who can do what</span></div>
+    <div class="callout"><b>Easy to update</b><span>One Markdown file</span></div>
+  </div>
+  <div class="demo"><em>Demo</em>DEMO-08</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 15 Security -->
+<section class="slide">
+  <div class="wave-tr"></div>
+  <h1>Security and controls</h1>
+  <div class="cards">
+    <div class="card"><b>Access by role</b><span>Users see their own runs; reviewers read all; admins manage. Enforced on the server for every table, file and function.</span></div>
+    <div class="card"><b>Private files</b><span>Uploads and exports in private buckets, in a folder per user and run.</span></div>
+    <div class="card"><b>Every change kept</b><span>Original value, who changed it and when, for people and for automatic fixes.</span></div>
+    <div class="card"><b>Secrets in a vault</b><span>Gemini and scraper keys never in code or logs.</span></div>
+    <div class="card"><b>No personal data in logs</b><span>Functions log ids and counts only.</span></div>
+    <div class="card"><b>Platform</b><span>TaruviBase, AWS US-East-2 (Ohio), ISO/IEC 27001:2022, SOC 2 Type II.</span></div>
+  </div>
+  <div class="demo" style="left:0.62in;top:6.1in"><em>Demo</em>DEMO-09</div>
+  <img class="badge" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+<!-- 14 Thanks -->
+<section class="slide">
+  <div class="wave-big-tl"></div><div class="wave-big-br"></div>
+  <div class="thanks">THANK YOU</div>
+  <div class="site">eoxvantage.com</div>
+  <img class="badge left" src="eox-logo.png" alt="EOX Vantage">
+</section>
+
+</body>
+</html>
