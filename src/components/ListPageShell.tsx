@@ -11,7 +11,7 @@ import { taruviTokens } from "../theme/themeOptions";
 /**
  * The standard list-page shell.
  *
- * A gradient hero (icon, title, primary action), an optional row of stat cards, then
+ * A page header (icon, title, primary action), an optional row of stat cards, then
  * **one** card holding the toolbar row, the active-filter chip row and the rows.
  * `ThemedLayout` is `p: 0` in this template, so the page padding lives here.
  */
@@ -67,10 +67,10 @@ export const ListPageShell = ({
 
       <Paper
         sx={{
-          p: { xs: 2, md: 3 },
+          p: { xs: 2, md: 2.5 },
           border: 1,
           borderColor: "divider",
-          boxShadow: (t) => (t.palette.mode === "light" ? taruviTokens.shadow.card : taruviTokens.shadow.cardDark),
+          borderRadius: `${taruviTokens.radius.md}px`,
         }}
       >
         {/* A row from `sm` up, so the search box can take its width at the same breakpoint. */}

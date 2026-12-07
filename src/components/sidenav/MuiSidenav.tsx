@@ -6,16 +6,11 @@ import List from "@mui/material/List";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import MenuIcon from "@mui/icons-material/Menu";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import Dashboard from "@mui/icons-material/Dashboard";
-import Logout from "@mui/icons-material/Logout";
-import SearchIcon from "@mui/icons-material/Search";
+import MenuIcon from "@mui/icons-material/MenuRounded";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeftRounded";
+import SearchIcon from "@mui/icons-material/SearchRounded";
 
 import {
   useMenu,
@@ -34,23 +29,6 @@ import "./sidenav.css";
 
 const DRAWER_WIDTH_EXPANDED = 240;
 const DRAWER_WIDTH_COLLAPSED = 72;
-const MAX_LABEL_EXPANDED = 40;
-const MAX_LABEL_COLLAPSED = 10;
-
-const truncateLabel = (text: string, expanded: boolean) => {
-  if (expanded) {
-    return text.length > MAX_LABEL_EXPANDED ? text.slice(0, MAX_LABEL_EXPANDED) + "…" : text;
-  }
-  const spaceIdx = text.indexOf(" ");
-  if (spaceIdx === -1) {
-    return text.length > MAX_LABEL_COLLAPSED ? text.slice(0, MAX_LABEL_COLLAPSED) + "…" : text;
-  }
-  const line1 = text.slice(0, spaceIdx);
-  const rest = text.slice(spaceIdx + 1);
-  const line2 = rest.length > MAX_LABEL_COLLAPSED ? rest.slice(0, MAX_LABEL_COLLAPSED) + "…" : rest;
-  return line1 + "\n" + line2;
-};
-
 interface MuiSidenavProps {
   meta?: Record<string, unknown>;
 }
@@ -93,9 +71,6 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
     ? menuItems.filter(itemMatchesQuery)
     : menuItems;
 
-  const dashboardLabel = t("dashboard.title", "Dashboard");
-  const showDashboard = !normalizedQuery || matchesQuery(dashboardLabel);
-
   const handleNavigate = useCallback(
     (route: string) => {
       navigate(route);
@@ -120,93 +95,7 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
     }
   }, [warnWhen, setWarnWhen, mutateLogout, t]);
 
-  const isDashboardSelected = location.pathname === "/";
   const drawerWidth = expanded ? DRAWER_WIDTH_EXPANDED : DRAWER_WIDTH_COLLAPSED;
-
-  const dashboardButton = (
-    <ListItemButton
-      onClick={() => handleNavigate("/")}
-      selected={isDashboardSelected}
-      sx={{
-        minHeight: 48,
-        flexDirection: expanded ? "row" : "column",
-        justifyContent: expanded ? "initial" : "center",
-        alignItems: "center",
-        borderRadius: expanded ? 1 : 0,
-        mx: expanded ? 1 : 0,
-        mb: 0.5,
-        py: expanded ? 1 : 1.5,
-      }}
-    >
-      <ListItemIcon
-        sx={{
-          minWidth: 0,
-          mr: expanded ? 2 : 0,
-          justifyContent: "center",
-        }}
-      >
-        <Dashboard />
-      </ListItemIcon>
-      <ListItemText
-        primary={truncateLabel(t("dashboard.title", "Dashboard"), expanded)}
-        sx={{
-          m: 0,
-          mt: expanded ? 0 : 0.5,
-          textAlign: expanded ? "left" : "center",
-          "& .MuiListItemText-primary": {
-            fontSize: expanded ? 12 : 10,
-            fontWeight: isDashboardSelected ? 600 : 500,
-          },
-        }}
-        primaryTypographyProps={{
-          noWrap: expanded,
-          whiteSpace: expanded ? "nowrap" : "pre",
-        }}
-      />
-    </ListItemButton>
-  );
-
-  const logoutButton = (
-    <ListItemButton
-      onClick={handleLogout}
-      sx={{
-        minHeight: 48,
-        flexDirection: expanded ? "row" : "column",
-        justifyContent: expanded ? "initial" : "center",
-        alignItems: "center",
-        borderRadius: expanded ? 1 : 0,
-        mx: expanded ? 1 : 0,
-        mb: 0.5,
-        py: expanded ? 1 : 1.5,
-      }}
-    >
-      <ListItemIcon
-        sx={{
-          minWidth: 0,
-          mr: expanded ? 2 : 0,
-          justifyContent: "center",
-        }}
-      >
-        <Logout />
-      </ListItemIcon>
-      <ListItemText
-        primary={truncateLabel(t("buttons.logout", "Logout"), expanded)}
-        sx={{
-          m: 0,
-          mt: expanded ? 0 : 0.5,
-          textAlign: expanded ? "left" : "center",
-          "& .MuiListItemText-primary": {
-            fontSize: expanded ? 12 : 10,
-            fontWeight: 500,
-          },
-        }}
-        primaryTypographyProps={{
-          noWrap: expanded,
-          whiteSpace: expanded ? "nowrap" : "pre",
-        }}
-      />
-    </ListItemButton>
-  );
 
   return (
     <>
@@ -231,7 +120,7 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
             overflowX: "hidden",
             zIndex: 1200,
           },
-          // White rail: grey icons and small labels, a solid blue block on the active item.
+          // White rail: grey icons and labels; the active item gets a light tint, blue text and a left bar.
           "& .MuiDivider-root": { borderColor: taruviTokens.surface.borderLight },
           "& .MuiIconButton-root": { color: taruviTokens.text.secondary },
           "& .MuiListItemButton-root": {
@@ -241,11 +130,11 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
             "& .MuiListItemIcon-root": { color: "inherit" },
             "& .MuiSvgIcon-root": { fontSize: 24 },
             "&.Mui-selected": {
-              backgroundColor: taruviTokens.button.primaryFill,
+              backgroundColor: taruviTokens.primary[50],
               backgroundImage: "none",
-              color: "#fff",
-              boxShadow: "none",
-              "&:hover": { backgroundColor: taruviTokens.button.primaryHover },
+              color: taruviTokens.button.primaryFill,
+              boxShadow: `inset 3px 0 0 ${taruviTokens.button.primaryFill}`,
+              "&:hover": { backgroundColor: taruviTokens.primary[100] },
             },
           },
           "& .MuiListItemText-primary": { fontFamily: taruviTokens.font.body },
@@ -272,6 +161,7 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
               <TextField
                 size="small"
                 placeholder={t("search.placeholder", "Search")}
+                inputProps={{ "aria-label": "Search the menu" }}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 InputProps={{
@@ -287,7 +177,7 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
                 }}
               />
             )}
-            <IconButton onClick={handleToggle}>
+            <IconButton onClick={handleToggle} aria-label={expanded ? "Collapse menu" : "Expand menu"} aria-expanded={expanded}>
               {expanded ? <ChevronLeftIcon /> : <MenuIcon />}
             </IconButton>
           </Box>
@@ -296,9 +186,6 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
 
           {/* Menu Items */}
           <List sx={{ flexGrow: 1, overflowY: "auto", overflowX: "hidden", py: 1 }}>
-            {/* Dashboard */}
-            {showDashboard && dashboardButton}
-
             {/* Resource Menu Items */}
             {filteredMenuItems.map((item, index) => (
               <MenuItem
@@ -310,7 +197,7 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
               />
             ))}
 
-            {expanded && normalizedQuery && !showDashboard && filteredMenuItems.length === 0 && (
+            {expanded && normalizedQuery && filteredMenuItems.length === 0 && (
               <Box sx={{ px: 2, py: 2, textAlign: "center" }}>
                 <Typography variant="caption" color="text.secondary">
                   {t("search.empty", "No matches")}
@@ -319,7 +206,6 @@ export const MuiSidenav: React.FC<MuiSidenavProps> = ({ meta }) => {
             )}
           </List>
 
-          {/* Logout */}
         </Box>
       </Drawer>
 

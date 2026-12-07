@@ -1,3 +1,4 @@
+import { useId } from "react";
 import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
@@ -19,6 +20,7 @@ export type PagerBarProps = {
 
 /** "Showing 1-25 of 60 runs", rows per page, First / Prev / Page x of y / Next / Last. */
 export const PagerBar = ({ total, page, pageSize, pageSizeOptions, onPage, onPageSize, noun }: PagerBarProps) => {
+  const rowsId = useId(); // unique per pager, so two pagers on a page don't share an id
   const all = pageSize === -1;
   const pages = all ? 1 : Math.max(1, Math.ceil(total / pageSize));
   const current = all ? 0 : Math.min(page, pages - 1);
@@ -38,13 +40,13 @@ export const PagerBar = ({ total, page, pageSize, pageSizeOptions, onPage, onPag
         {total === 0 ? `No ${noun}` : `Showing ${from}-${to} of ${total} ${noun}`}
       </Typography>
       <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1}>
-        <Typography variant="body2" color="text.secondary" component="label" htmlFor="pager-rows">
+        <Typography variant="body2" color="text.secondary" component="label" htmlFor={rowsId}>
           Rows per page
         </Typography>
         <TextField
           select
           size="small"
-          id="pager-rows"
+          id={rowsId}
           value={pageSize}
           onChange={(e) => onPageSize(Number(e.target.value))}
           sx={{ minWidth: 84 }}

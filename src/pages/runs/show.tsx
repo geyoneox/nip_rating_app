@@ -12,6 +12,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import Paper from "@mui/material/Paper";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
@@ -63,14 +68,6 @@ const TAB_ICON: Record<TabKey, ReactElement> = {
   im: <ConstructionRoundedIcon />,
   driver: <BadgeRoundedIcon />,
 };
-
-// Frosted chips for the gradient header.
-const HERO_CHIP = {
-  bgcolor: "rgba(255,255,255,0.18)",
-  color: "#fff",
-  border: "1px solid rgba(255,255,255,0.4)",
-  "& .MuiChip-icon": { color: "#fff" },
-} as const;
 
 type ExportKind = "ba" | "im" | "drivers" | "default";
 const EXPORT_BUTTONS: Array<{
@@ -210,7 +207,9 @@ export const RunShow = () => {
     }
   };
 
+  const [confirmStop, setConfirmStop] = useState(false);
   const stopValidation = async () => {
+    setConfirmStop(false);
     try {
       await callFn(FN.validateCancel, { run_id: id });
       await refreshAll();
@@ -278,17 +277,17 @@ export const RunShow = () => {
           title={run.file_name}
           subtitle={`VIN Validation extraction details${run.insured_name ? ` · ${run.insured_name}` : ""}`}
           eyebrow={
-            <Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate("/runs")}>
+            <Button variant="text" startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate("/runs")}>
               Back to Runs
             </Button>
           }
           meta={
             <>
-              <StatusChip run={run} onDark />
-              <Chip size="small" icon={<DirectionsCarRoundedIcon />} label={count(vehiclesQ, vehicles.length, "vehicles")} sx={HERO_CHIP} />
-              <Chip size="small" icon={<ConstructionRoundedIcon />} label={count(imQ, imItems.length, "IM items")} sx={HERO_CHIP} />
-              <Chip size="small" icon={<BadgeRoundedIcon />} label={count(driversQ, drivers.length, "drivers")} sx={HERO_CHIP} />
-              <Chip size="small" icon={<CalendarMonthRoundedIcon />} label={fmtDate(run.created_at)} sx={{ ...HERO_CHIP, textTransform: "none" }} />
+              <StatusChip run={run} />
+              <Chip size="small" variant="outlined" icon={<DirectionsCarRoundedIcon />} label={count(vehiclesQ, vehicles.length, "vehicles")} />
+              <Chip size="small" variant="outlined" icon={<ConstructionRoundedIcon />} label={count(imQ, imItems.length, "IM items")} />
+              <Chip size="small" variant="outlined" icon={<BadgeRoundedIcon />} label={count(driversQ, drivers.length, "drivers")} />
+              <Chip size="small" variant="outlined" icon={<CalendarMonthRoundedIcon />} label={fmtDate(run.created_at)} />
             </>
           }
           actions={
@@ -385,7 +384,7 @@ export const RunShow = () => {
             severity="info"
             action={
               canEdit ? (
-                <Button color="inherit" size="small" onClick={stopValidation}>
+                <Button color="inherit" size="small" variant="text" onClick={() => setConfirmStop(true)}>
                   Stop Validation
                 </Button>
               ) : undefined
@@ -467,6 +466,21 @@ export const RunShow = () => {
           <DriverTab run={run} drivers={drivers} canEdit={Boolean(canEdit)} exportBusy={exporting !== null} onExport={() => doExport("drivers")} onChanged={refreshAll} onError={err} />
         ) : null}
       </Stack>
+
+      <Dialog open={confirmStop} onClose={() => setConfirmStop(false)} aria-labelledby="stop-validation-title">
+        <DialogTitle id="stop-validation-title">Stop validation?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>VINs already checked keep their results. The rest stay unchecked until you validate again.</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="text" onClick={() => setConfirmStop(false)}>
+            Keep running
+          </Button>
+          <Button color="error" variant="contained" onClick={stopValidation}>
+            Stop validation
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };

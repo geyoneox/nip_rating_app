@@ -292,14 +292,14 @@ export const taruviTokens = {
     md: 4,     // buttons, icon-button, sidebar — MUI's own default
     lg: 4,     // form inputs, buttons, status messages
     xl: 4,     // navbars, sidebar containers, tables
-    xxl: 8,    // cards, TOC
+    xxl: 4,    // cards, TOC (kept flat for a classic look)
     pill: 999,
     avatar: 9999,
   },
 
   // Spacing (in px) for explicit lookups
   spacing: {
-    cardPadding: 28,
+    cardPadding: 20,
     cardTitleMb: 16,
     sectionMb: 64,
     containerPaddingY: 48,
@@ -345,10 +345,10 @@ export const taruviTokens = {
   // Letter spacing
   letterSpacing: {
     button: '0.04em',
-    chip: '0.06em',
+    chip: '0',
     subheading: '0.08em',
     cardTitle: '0.05em',
-    tableHead: '0.06em',
+    tableHead: '0',
     coverTitle: '-0.01em',
   },
 
@@ -392,9 +392,9 @@ export const taruviTokens = {
     btnSm: '0.6875rem',  // 11px
     btnMd: '0.8125rem',  // 13px
     btnLg: '0.9375rem',  // 15px
-    chip: '0.6875rem',   // 11px
-    chipSm: '0.625rem',  // 10px
-    tableHead: '0.6875rem', // 11px
+    chip: '0.8125rem',   // 13px
+    chipSm: '0.75rem',   // 12px
+    tableHead: '0.8125rem', // 13px
     tableCell: '0.8125rem', // 13px
     breadcrumb: '0.875rem', // 14px
     breadcrumbCurrent: '1rem', // 16px
@@ -585,7 +585,9 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
 
     // ─ Buttons (primary / secondary / destructive / text / sizes)
     MuiButton: {
-      defaultProps: { disableElevation: true, variant: 'contained', disableRipple: false },
+      // MUI's own default (`text`): secondary actions such as Cancel stay quiet; primary
+      // actions set `variant="contained"` explicitly.
+      defaultProps: { disableElevation: true, variant: 'text', disableRipple: false },
       styleOverrides: {
         root: {
           borderRadius: taruviTokens.radius.lg,
@@ -660,11 +662,11 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
           '&:hover': { backgroundColor: taruviTokens.error[800], boxShadow: 'none' },
         },
         outlinedError: {
-          borderWidth: 2,
+          borderWidth: 1,
           borderColor: taruviTokens.error[600],
           color: taruviTokens.error[700],
           '&:hover': {
-            borderWidth: 2,
+            borderWidth: 1,
             backgroundColor: taruviTokens.error[50],
             borderColor: taruviTokens.error[700],
           },
@@ -704,23 +706,23 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
       },
     },
 
-    // ─ Chips (pill, bold uppercase)
+    // ─ Chips (small radius, normal case)
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: taruviTokens.radius.pill,
+          borderRadius: taruviTokens.radius.md,
           fontFamily: FONT_TITLE,
           fontWeight: 500,
-          fontSize: taruviTokens.fontSize.chip,        // 11px
+          fontSize: taruviTokens.fontSize.chip,        // 13px
           letterSpacing: taruviTokens.letterSpacing.chip,
-          textTransform: 'uppercase',
+          textTransform: 'none',
           height: taruviTokens.size.chipMd,            // 24px
           paddingLeft: 4,
           paddingRight: 4,
         },
         sizeSmall: {
           height: taruviTokens.size.chipSm + 4,        // 24px, a little taller so an icon fits
-          fontSize: taruviTokens.fontSize.chipSm,      // 10px
+          fontSize: taruviTokens.fontSize.chipSm,      // 12px
         },
         icon: { fontSize: 16, marginLeft: 6, marginRight: -2 },
         outlined: { borderWidth: 1 },
@@ -961,7 +963,7 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: isLight ? taruviTokens.surface.paper : 'rgba(255,255,255,0.04)',
+          backgroundColor: isLight ? taruviTokens.neutral[100] : 'rgba(255,255,255,0.04)',
           borderBottom: `1px solid ${isLight ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)'}`,
         },
       },
@@ -978,9 +980,9 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
         },
         head: {
           fontFamily: FONT_TITLE,
-          fontSize: taruviTokens.fontSize.tableHead,   // 11px
-          fontWeight: 500,
-          textTransform: 'uppercase',
+          fontSize: taruviTokens.fontSize.tableHead,   // 13px
+          fontWeight: 600,
+          textTransform: 'none',
           letterSpacing: taruviTokens.letterSpacing.tableHead,
           color: isLight ? taruviTokens.text.secondary : taruviTokens.neutral[300],
         },
@@ -1052,8 +1054,8 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
           // ever passes under it. A grid with a fixed height needs an opaque
           // value here or rows will show through the header band.
           '--DataGrid-containerBackground': isLight
-            ? taruviTokens.surface.paper
-            : 'rgba(255,255,255,0.04)',
+            ? taruviTokens.neutral[100]
+            : '#262626',
           // List pages use `autoHeight` (no fixed pixel height), and
           // `autoHeight` collapses DataGrid overlays to 0px. That silently
           // hides the loading skeleton and every empty state rendered
@@ -1119,9 +1121,9 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
         },
         columnHeaderTitle: {
           fontFamily: FONT_TITLE,
-          fontSize: taruviTokens.fontSize.tableHead,                     // 11px
-          fontWeight: 500,
-          textTransform: 'uppercase',
+          fontSize: taruviTokens.fontSize.tableHead,                     // 13px
+          fontWeight: 600,
+          textTransform: 'none',
           letterSpacing: taruviTokens.letterSpacing.tableHead,
           color: isLight ? taruviTokens.text.secondary : taruviTokens.neutral[300],
         },
@@ -1434,9 +1436,8 @@ const componentOverrides = (mode: 'light' | 'dark'): ThemeOptions['components'] 
       styleOverrides: {
         paper: {
           borderRadius: taruviTokens.radius.xxl,
-          padding: taruviTokens.spacing.cardPadding,
-          boxShadow: taruviTokens.shadow.hero,
-          borderTop: `6px solid ${taruviTokens.button.primaryDefault}`,
+          padding: 24,
+          boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
         },
       },
     },

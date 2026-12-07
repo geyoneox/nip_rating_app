@@ -4,9 +4,9 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Collapse from "@mui/material/Collapse";
 import List from "@mui/material/List";
-import ExpandLess from "@mui/icons-material/ExpandLess";
-import ExpandMore from "@mui/icons-material/ExpandMore";
-import ListOutlined from "@mui/icons-material/ListOutlined";
+import ExpandLess from "@mui/icons-material/ExpandLessRounded";
+import ExpandMore from "@mui/icons-material/ExpandMoreRounded";
+import ListOutlined from "@mui/icons-material/ListRounded";
 import { CanAccess, type TreeMenuItem } from "@refinedev/core";
 import { getAclResource } from "../../utils/aclResource";
 
@@ -88,7 +88,7 @@ export const MenuItem: React.FC<MenuItemProps> = ({
           mt: expanded ? 0 : 0.5,
           textAlign: expanded ? "left" : "center",
           "& .MuiListItemText-primary": {
-            fontSize: expanded ? 12 : 10,
+            fontSize: expanded ? 14 : 11,
             fontWeight: isSelected ? 600 : 500,
           },
         }}

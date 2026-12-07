@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { useList } from "@refinedev/core";
 import Alert from "@mui/material/Alert";
-import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
@@ -19,7 +19,6 @@ import FactCheckRoundedIcon from "@mui/icons-material/FactCheckRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
 import { failureReason, pickList } from "../../lib/nip";
-import { taruviTokens } from "../../theme/themeOptions";
 
 /**
  * Read-only counts. Each report is one server-side aggregate query on a single
@@ -50,13 +49,15 @@ function Report({ title, icon, resource, groupBy, filters, label, empty }: {
   const max = Math.max(1, ...merged.map((r) => r.count));
 
   return (
-    <Paper sx={{ border: 1, borderColor: "divider", p: 2.5, minWidth: 280, flex: "1 1 320px", boxShadow: (t) => (t.palette.mode === "light" ? taruviTokens.shadow.card : taruviTokens.shadow.cardDark) }}>
-      <Stack direction="row" alignItems="center" gap={1.5} sx={{ mb: 1.5 }}>
-        <Avatar aria-hidden="true" variant="rounded" sx={{ bgcolor: "primary.main", color: "#fff", width: 38, height: 38 }}>{icon}</Avatar>
+    <Paper variant="outlined" sx={{ p: 2, minWidth: { xs: 0, sm: 280 }, flex: "1 1 320px" }}>
+      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5 }}>
+        <Box aria-hidden="true" sx={{ display: "flex", color: "primary.main" }}>{icon}</Box>
         <Typography variant="h5" component="h2">{title}</Typography>
       </Stack>
       {q?.query?.isError ? (
         <Alert severity="error">This report could not be loaded.</Alert>
+      ) : q?.query?.isLoading ? (
+        <LinearProgress aria-label={`Loading ${title}`} />
       ) : merged.length === 0 ? (
         <Typography variant="body2" color="text.secondary">{empty}</Typography>
       ) : (
@@ -66,10 +67,10 @@ function Report({ title, icon, resource, groupBy, filters, label, empty }: {
             {merged.map((r) => (
               <TableRow key={r.name}>
                 <TableCell>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>{r.name}</Typography>
+                  <Typography variant="body2" sx={{ mb: 0.5 }}>{r.name}</Typography>
                   <LinearProgress aria-hidden="true" variant="determinate" value={(r.count / max) * 100} />
                 </TableCell>
-                <TableCell align="right" sx={{ fontWeight: 800, fontSize: "1rem" }}>{r.count.toLocaleString()}</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 600 }}>{r.count.toLocaleString()}</TableCell>
               </TableRow>
             ))}
           </TableBody>

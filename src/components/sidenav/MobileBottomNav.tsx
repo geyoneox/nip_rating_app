@@ -6,10 +6,8 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
-import Dashboard from "@mui/icons-material/Dashboard";
-import MenuIcon from "@mui/icons-material/Menu";
-import Logout from "@mui/icons-material/Logout";
-import ListOutlined from "@mui/icons-material/ListOutlined";
+import MenuIcon from "@mui/icons-material/MenuRounded";
+import ListOutlined from "@mui/icons-material/ListRounded";
 import { useTranslate, type TreeMenuItem, CanAccess } from "@refinedev/core";
 import { getAclResource } from "../../utils/aclResource";
 
@@ -30,9 +28,9 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const menuOpen = Boolean(anchorEl);
 
-  // Show first 3 items in bottom nav, rest in "More" menu
-  const visibleItems = menuItems.slice(0, 3);
-  const moreItems = menuItems.slice(3);
+  // Show the first 4 items in the bottom nav, the rest in the "More" menu
+  const visibleItems = menuItems.slice(0, 4);
+  const moreItems = menuItems.slice(4);
   const hasMoreItems = moreItems.length > 0;
 
   const handleMoreClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -55,7 +53,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
 
   // Determine which value is selected
   const getSelectedValue = () => {
-    if (selectedKey === "/" || selectedKey === "dashboard") return "/";
     const visibleItem = visibleItems.find(
       (item) => item.route === selectedKey || item.key === selectedKey
     );
@@ -82,14 +79,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           value={getSelectedValue()}
           showLabels
         >
-          {/* Dashboard */}
-          <BottomNavigationAction
-            label={t("dashboard.title", "Dashboard")}
-            icon={<Dashboard />}
-            value="/"
-            onClick={() => onNavigate("/")}
-          />
-
           {/* Visible menu items */}
           {visibleItems.map((item, index) => {
             const route = item.route || item.key || "";

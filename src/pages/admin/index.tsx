@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import LinearProgress from "@mui/material/LinearProgress";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
@@ -17,11 +18,18 @@ import { UsageReports } from "./UsageReports";
 import { UsersPanel } from "./UsersPanel";
 import { useNipAccess } from "../../lib/useNipAccess";
 
+/** Shown while the role check runs, so the page is never blank. */
+const Checking = () => (
+  <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <LinearProgress aria-label="Checking access" />
+  </Box>
+);
+
 /** Admin area. The policies are the real guard; this page only hides itself from other roles. */
 export const AdminPage = () => {
   const { isAdmin, isSuperAdmin, isLoading } = useNipAccess();
   const [tab, setTab] = useState(0);
-  if (isLoading) return null;
+  if (isLoading) return <Checking />;
   if (!isAdmin) {
     return (
       <Box sx={{ p: { xs: 2, md: 3 } }}>
@@ -37,7 +45,7 @@ export const AdminPage = () => {
           title="Admin"
           subtitle="Manage reference data, worksheet templates, usage reports and people's roles."
         />
-        <Paper sx={{ p: { xs: 2, md: 3 }, border: 1, borderColor: "divider" }}>
+        <Paper sx={{ p: { xs: 2, md: 2.5 }, border: 1, borderColor: "divider" }}>
           <Tabs value={tab} onChange={(_e, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ mb: 2.5 }}>
             <Tab icon={<StorageRoundedIcon />} iconPosition="start" label="Reference data" />
             <Tab icon={<UploadFileRoundedIcon />} iconPosition="start" label="Templates" />
@@ -57,7 +65,7 @@ export const AdminPage = () => {
 /** Usage reports page for reviewers (read-only) and admins. */
 export const ReportsPage = () => {
   const { isAdmin, isReviewer, isLoading } = useNipAccess();
-  if (isLoading) return null;
+  if (isLoading) return <Checking />;
   if (!isAdmin && !isReviewer) {
     return (
       <Box sx={{ p: { xs: 2, md: 3 } }}>

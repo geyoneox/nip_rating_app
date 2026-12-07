@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
-import { useList, useMany, useNotification } from "@refinedev/core";
+import { useList, useNotification } from "@refinedev/core";
 import { useDataGrid } from "@refinedev/mui";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import { useNavigate } from "react-router";
@@ -49,23 +49,37 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Stable filter arrays, so the stat-card queries keep one query key each.
 const ACTIVE = { field: "lifecycle_status", operator: "eq", value: "active" };
+// "Failed" means extraction failed OR validation failed. The data API rejects OR filter
+// trees with HTTP 400 ("Query error"), so Failed is built from two plain AND queries that
+// never overlap: extraction failed, or validation failed while extraction did not.
+const FAILED_EXTRACTION = [ACTIVE, { field: "extraction_status", operator: "eq", value: "failed" }];
+const FAILED_VALIDATION = [
+  ACTIVE,
+  { field: "validation_status", operator: "eq", value: "failed" },
+  { field: "extraction_status", operator: "ne", value: "failed" },
+];
 const STAT_FILTERS: Record<string, any[]> = {
   total: [ACTIVE],
   extracted: [ACTIVE, ...statusToFilters("Extracted")],
   validating: [ACTIVE, ...statusToFilters("Validating")],
   validated: [ACTIVE, ...statusToFilters("Validated")],
-  failed: [ACTIVE, ...statusToFilters("Failed")],
+  failedExtraction: FAILED_EXTRACTION,
+  failedValidation: FAILED_VALIDATION,
 };
+const NO_MATCH = { field: "id", operator: "eq", value: "00000000-0000-0000-0000-000000000000" };
+const MAX_FAILED_IDS = 200; // keeps the id list well inside URL limits
+const sumCounts = (a: number | string | undefined, b: number | string | undefined) =>
+  a === undefined || b === undefined ? undefined : typeof a === "number" && typeof b === "number" ? a + b : "—";
 
 /** Live count for one stat card: a one-row server query that only reads the total. */
-const useRunCount = (key: keyof typeof STAT_FILTERS): number | undefined => {
+const useRunCount = (key: keyof typeof STAT_FILTERS): number | string | undefined => {
   const q: any = useList({
     resource: "nip_runs",
     filters: STAT_FILTERS[key],
     pagination: { currentPage: 1, pageSize: 1 },
     queryOptions: { retry: false },
   } as any);
-  if (q?.query?.isError) return 0;
+  if (q?.query?.isError) return "—"; // unknown, not zero
   if (q?.query?.isLoading) return undefined;
   return pickTotal(q);
 };
@@ -87,7 +101,7 @@ export const RunsList = () => {
     extracted: useRunCount("extracted"),
     validating: useRunCount("validating"),
     validated: useRunCount("validated"),
-    failed: useRunCount("failed"),
+    failed: sumCounts(useRunCount("failedExtraction"), useRunCount("failedValidation")),
   };
   const canCreate = !isReviewer || isAdmin; // reviewers cannot upload
 
@@ -108,21 +122,44 @@ export const RunsList = () => {
     return () => clearTimeout(t);
   }, [searchInput]);
 
+  // For "Failed", collect the ids of failed runs with the two plain queries, then list those ids.
+  const failedOn = status === "Failed";
+  const failedIdQuery = (filters: any[]) => ({
+    resource: "nip_runs",
+    filters,
+    pagination: { currentPage: 1, pageSize: MAX_FAILED_IDS },
+    sorters: [{ field: "created_at", order: "desc" }],
+    meta: { select: "id" },
+    queryOptions: { enabled: failedOn, retry: false },
+  });
+  const failedA: any = useList(failedIdQuery(FAILED_EXTRACTION) as any);
+  const failedB: any = useList(failedIdQuery(FAILED_VALIDATION) as any);
+  const failedIdsA = failedA?.result?.data ?? failedA?.data?.data;
+  const failedIdsB = failedB?.result?.data ?? failedB?.data?.data;
+  const failedIds = useMemo(
+    () => [...(failedIdsA ?? []), ...(failedIdsB ?? [])].map((r: any) => String(r.id)),
+    [failedIdsA, failedIdsB],
+  );
+  const failedReady = !failedOn || (failedIdsA !== undefined && failedIdsB !== undefined);
+
   // Deleting runs are hidden from the list; search, status and dates become server-side filters.
   const permanent = useMemo(() => {
-    const f: any[] = [{ field: "lifecycle_status", operator: "eq", value: "active" }, ...statusToFilters(status)];
+    const statusFilters = failedOn
+      ? [failedIds.length ? { field: "id", operator: "in", value: failedIds } : NO_MATCH]
+      : statusToFilters(status);
+    const f: any[] = [{ field: "lifecycle_status", operator: "eq", value: "active" }, ...statusFilters];
     if (search) f.push(UUID.test(search) ? { field: "id", operator: "eq", value: search } : { field: "search", operator: "eq", value: search });
     if (createdFrom) f.push({ field: "created_at", operator: "gte", value: `${createdFrom}T00:00:00` });
     if (createdTo) f.push({ field: "created_at", operator: "lte", value: `${createdTo}T23:59:59` });
     return f;
-  }, [search, status, createdFrom, createdTo]);
+  }, [search, status, createdFrom, createdTo, failedOn, failedIds]);
 
   const { dataGridProps, tableQuery } = useDataGrid<NipRun>({
     resource: "nip_runs",
     pagination: { pageSize: 25 },
     sorters: { initial: [{ field: "created_at", order: "desc" }] },
     filters: { permanent },
-    queryOptions: { retry: false },
+    queryOptions: { retry: false, enabled: failedReady }, // for Failed, wait for the id list
   } as any);
 
   const rawRows = (dataGridProps as any).rows;
@@ -133,12 +170,15 @@ export const RunsList = () => {
   const setModel = (next: { page: number; pageSize: number }) => (dataGridProps as any).onPaginationModelChange?.(next, {} as any);
 
   // "Processed by": resolve user names through the user provider (never auth_user). Fails soft.
-  const ownerIds = useMemo(() => Array.from(new Set(rows.map((r) => r.owner_id).filter(Boolean))), [rows]);
-  const owners = useMany({
+  // The user provider has no getMany, so list users once and match by id. Only needed when
+  // someone else's run is on the page; errors stay silent (plain users may not list users).
+  const hasOtherOwners = useMemo(() => rows.some((r) => r.owner_id && r.owner_id !== userId), [rows, userId]);
+  const owners = useList({
     resource: "users",
     dataProviderName: "user",
-    ids: ownerIds,
-    queryOptions: { enabled: ownerIds.length > 0, retry: false },
+    pagination: { currentPage: 1, pageSize: 100 }, // the user API serves at most 100 per page
+    queryOptions: { enabled: hasOtherOwners, retry: false, staleTime: 5 * 60 * 1000 },
+    errorNotification: false,
   } as any);
   const ownerName = (id: string) => {
     if (id === userId) return identity?.full_name || identity?.username || "You";
@@ -179,7 +219,15 @@ export const RunsList = () => {
         sortable: false,
         renderCell: ({ row }) => (
           <Tooltip title="Open this file to validate more VINs or export again">
-            <Button size="small" variant="outlined" startIcon={<FolderOpenRoundedIcon fontSize="small" />} onClick={() => navigate(`/runs/show/${row.id}`)}>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<FolderOpenRoundedIcon fontSize="small" />}
+              onClick={(e) => {
+                e.stopPropagation(); // the row click navigates too
+                navigate(`/runs/show/${row.id}`);
+              }}
+            >
               Open
             </Button>
           </Tooltip>
@@ -213,15 +261,19 @@ export const RunsList = () => {
         minWidth: 280,
         renderCell: ({ row }) => (
           <Stack direction="row" alignItems="center" gap={1.5} sx={{ minWidth: 0, py: 0.5 }}>
-            <Avatar
-              variant="rounded"
-              aria-hidden="true"
-              sx={{ bgcolor: row.source_type === "pdf" ? "error.main" : "success.main", color: "#fff", width: 36, height: 36 }}
-            >
-              {row.source_type === "pdf" ? <PictureAsPdfRoundedIcon fontSize="small" /> : <TableChartRoundedIcon fontSize="small" />}
-            </Avatar>
+            <Box aria-hidden="true" sx={{ display: "flex", flexShrink: 0, color: row.source_type === "pdf" ? "error.main" : "success.main" }}>
+              {row.source_type === "pdf" ? <PictureAsPdfRoundedIcon /> : <TableChartRoundedIcon />}
+            </Box>
             <Box sx={{ minWidth: 0 }}>
-              <Link component="button" underline="hover" sx={{ textAlign: "left", fontWeight: 700 }} onClick={() => navigate(`/runs/show/${row.id}`)}>
+              <Link
+                component="button"
+                underline="hover"
+                sx={{ textAlign: "left", fontWeight: 600 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/runs/show/${row.id}`);
+                }}
+              >
                 {row.file_name}
               </Link>
               <Typography variant="caption" color="text.secondary" component="div" sx={{ overflowWrap: "anywhere" }}>
@@ -259,7 +311,7 @@ export const RunsList = () => {
           const name = ownerName(row.owner_id);
           return name ? (
             <Stack direction="row" alignItems="center" gap={1} sx={{ minWidth: 0 }}>
-              <Avatar aria-hidden="true" sx={{ bgcolor: "secondary.main", color: "#fff", width: 28, height: 28, fontSize: 12 }}>
+              <Avatar aria-hidden="true" sx={{ bgcolor: "action.selected", color: "text.primary", width: 28, height: 28, fontSize: 12 }}>
                 {initials(name)}
               </Avatar>
               <Box component="span" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -450,9 +502,9 @@ export const RunsList = () => {
         slots={{
           noRowsOverlay: () => (
             <Stack height="100%" alignItems="center" justifyContent="center" spacing={1} sx={{ p: 4 }} role="status">
-              <Avatar aria-hidden="true" sx={{ width: 72, height: 72, bgcolor: "primary.main", color: "#fff", mb: 1 }}>
-                {filtersActive ? <SearchOffRoundedIcon sx={{ fontSize: 38 }} /> : <FolderOpenRoundedIcon sx={{ fontSize: 38 }} />}
-              </Avatar>
+              <Box aria-hidden="true" sx={{ color: "text.disabled", display: "flex" }}>
+                {filtersActive ? <SearchOffRoundedIcon sx={{ fontSize: 48 }} /> : <FolderOpenRoundedIcon sx={{ fontSize: 48 }} />}
+              </Box>
               <Typography variant="h5" component="p">{filtersActive ? "No runs match your filters" : "No runs yet"}</Typography>
               <Typography variant="body2" color="text.secondary">
                 {filtersActive

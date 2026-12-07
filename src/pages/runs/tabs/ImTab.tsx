@@ -45,7 +45,7 @@ export const ImTab = ({ items, exportBusy, onExport }: Props) => {
   return (
     <Stack spacing={2}>
       <Stack direction="row" justifyContent="flex-end">
-        <Button variant="contained" color="success" disabled={exportBusy || items.length === 0} onClick={onExport}>
+        <Button variant="contained" disabled={exportBusy || items.length === 0} onClick={onExport}>
           Export IM Worksheet
         </Button>
       </Stack>

@@ -248,7 +248,7 @@ export function WideTable<T>({
                             whiteSpace: "nowrap",
                             cursor: editable && !editingDisabledReason ? "text" : "default",
                             bgcolor: edited ? alpha(t.palette.warning.main, 0.16) : undefined,
-                            color: col.tone ? `.dark` : undefined,
+                            color: col.tone ? t.palette[col.tone].dark : undefined,
                             fontWeight: col.tone ? 700 : undefined,
                           })}
                         >

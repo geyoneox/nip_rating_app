@@ -21,6 +21,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import TablePagination from "@mui/material/TablePagination";
 import TextField from "@mui/material/TextField";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
@@ -113,6 +114,7 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<any | null>(null);
+  const [busyRemove, setBusyRemove] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
 
   const q: any = useList({
@@ -174,7 +176,8 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
   };
 
   const confirmRemove = async () => {
-    if (!removing) return;
+    if (!removing || busyRemove) return;
+    setBusyRemove(true);
     try {
       await remove({ resource: def.resource, id: removing.id });
       setRemoving(null);
@@ -186,6 +189,8 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
           ? "You do not have permission to delete this."
           : "This row could not be deleted. It may still be used by other data.",
       );
+    } finally {
+      setBusyRemove(false);
     }
   };
 
@@ -193,7 +198,7 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
     <Stack spacing={1.5}>
       <Stack direction="row" alignItems="center" spacing={1}>
         <Typography variant="subtitle1" sx={{ flexGrow: 1 }}>{def.title}</Typography>
-        <Button variant="contained" size="small" startIcon={<AddRoundedIcon />} onClick={() => open(null)}>Add</Button>
+        <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => open(null)}>Add</Button>
       </Stack>
       {def.note ? <Typography variant="caption" color="text.secondary">{def.note}</Typography> : null}
       {banner ? <Alert severity="error" onClose={() => setBanner(null)}>{banner}</Alert> : null}
@@ -208,13 +213,17 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
           </TableHead>
           <TableBody>
             {rows.length === 0 ? (
-              <TableRow><TableCell colSpan={def.fields.length + 1} align="center" sx={{ py: 4 }}><Typography color="text.secondary">No rows yet.</Typography></TableCell></TableRow>
+              <TableRow><TableCell colSpan={def.fields.length + 1} align="center" sx={{ py: 4 }}><Typography color="text.secondary">{q?.query?.isLoading ? "Loading…" : "No rows yet."}</Typography></TableCell></TableRow>
             ) : rows.map((r) => (
               <TableRow key={r.id} hover>
                 {def.fields.map((f) => <TableCell key={f.key}>{show(f, r[f.key], programs)}</TableCell>)}
                 <TableCell align="right">
-                  <IconButton size="small" aria-label="Edit" onClick={() => open(r)}><EditRoundedIcon fontSize="small" /></IconButton>
-                  <IconButton size="small" aria-label="Delete" onClick={() => setRemoving(r)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton>
+                  <Tooltip title="Edit">
+                    <IconButton size="small" aria-label={`Edit ${String(r[def.fields[0].key] ?? "row")}`} onClick={() => open(r)}><EditRoundedIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete">
+                    <IconButton size="small" color="error" aria-label={`Delete ${String(r[def.fields[0].key] ?? "row")}`} onClick={() => setRemoving(r)}><DeleteOutlineRoundedIcon fontSize="small" /></IconButton>
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))}
@@ -247,17 +256,17 @@ function RefTable({ def, programs }: { def: TableDef; programs: Record<string, s
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditing(null)} disabled={saving}>Cancel</Button>
+          <Button variant="text" onClick={() => setEditing(null)} disabled={saving}>Cancel</Button>
           <Button variant="contained" onClick={save} disabled={saving}>Save</Button>
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(removing)} onClose={() => setRemoving(null)}>
+      <Dialog open={Boolean(removing)} onClose={() => !busyRemove && setRemoving(null)}>
         <DialogTitle>Delete this row?</DialogTitle>
         <DialogContent><DialogContentText>This cannot be undone.</DialogContentText></DialogContent>
         <DialogActions>
-          <Button onClick={() => setRemoving(null)}>Cancel</Button>
-          <Button color="error" variant="contained" onClick={confirmRemove}>Delete</Button>
+          <Button variant="text" onClick={() => setRemoving(null)} disabled={busyRemove}>Cancel</Button>
+          <Button color="error" variant="contained" onClick={confirmRemove} disabled={busyRemove}>{busyRemove ? "Deleting…" : "Delete"}</Button>
         </DialogActions>
       </Dialog>
     </Stack>
@@ -271,7 +280,8 @@ export const RefDataEditor = () => {
     const m: Record<string, string> = {};
     pickList<any>(progQ).forEach((p) => (m[p.id] = p.name));
     return m;
-  }, [progQ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progQ?.result?.data, progQ?.data?.data]);
   return (
     <Stack spacing={2}>
       <TextField select size="small" label="Table" value={which} onChange={(e) => setWhich(Number(e.target.value))} sx={{ maxWidth: 260 }}>

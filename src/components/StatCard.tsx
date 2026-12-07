@@ -23,60 +23,45 @@ export type StatCardProps = {
   selected?: boolean;
 };
 
-/** Big bold number with a coloured icon tile. Colours come from the theme palette. */
+/** A plain bordered card: label, number and a small coloured icon. The selected card gets a coloured border. */
 export const StatCard = ({ icon, label, value, tone = "primary", hint, onClick, selected }: StatCardProps) => {
   const body = (
     <Box
       sx={(t) => ({
-        position: "relative",
         display: "flex",
         alignItems: "center",
+        justifyContent: "space-between",
         gap: 2,
         width: "100%",
         textAlign: "left",
-        p: 2.25,
-        borderRadius: `${taruviTokens.radius.xxl}px`,
+        px: 2,
+        py: 1.75,
+        borderRadius: `${taruviTokens.radius.md}px`,
         border: `1px solid ${selected ? t.palette[tone].main : t.palette.divider}`,
-        backgroundColor: selected ? alpha(t.palette[tone].main, 0.08) : t.palette.background.paper,
-        boxShadow: selected ? taruviTokens.shadow.raised : taruviTokens.shadow.card,
-        overflow: "hidden",
+        boxShadow: selected ? `inset 0 -3px 0 ${t.palette[tone].main}` : "none",
+        backgroundColor: selected ? alpha(t.palette[tone].main, 0.05) : t.palette.background.paper,
         transition: taruviTokens.transition.base,
-        // coloured edge on the left
-        "&::before": { content: '""', position: "absolute", left: 0, top: 0, bottom: 0, width: 5, backgroundColor: t.palette[tone].main },
       })}
     >
-      <Box
-        aria-hidden="true"
-        sx={(t) => ({
-          flexShrink: 0,
-          width: 52,
-          height: 52,
-          display: "grid",
-          placeItems: "center",
-          borderRadius: "14px",
-          color: t.palette[tone].main,
-          backgroundColor: alpha(t.palette[tone].main, 0.14),
-          "& .MuiSvgIcon-root": { fontSize: 30 },
-        })}
-      >
-        {icon}
-      </Box>
       <Box sx={{ minWidth: 0 }}>
+        <Typography variant="body2" component="p" sx={{ color: "text.secondary", fontWeight: 500 }}>
+          {label}
+        </Typography>
         {value === undefined ? (
-          <Skeleton variant="text" width={64} height={44} />
+          <Skeleton variant="text" width={56} height={36} />
         ) : (
-          <Typography variant="h2" component="p" sx={{ lineHeight: 1.1 }}>
+          <Typography component="p" sx={{ fontSize: "1.625rem", fontWeight: 600, lineHeight: 1.25 }}>
             {typeof value === "number" ? value.toLocaleString() : value}
           </Typography>
         )}
-        <Typography variant="subtitle2" component="p" sx={{ color: "text.secondary" }}>
-          {label}
-        </Typography>
         {hint ? (
           <Typography variant="caption" component="p" sx={{ color: "text.secondary" }}>
             {hint}
           </Typography>
         ) : null}
+      </Box>
+      <Box aria-hidden="true" sx={{ flexShrink: 0, display: "flex", color: `${tone}.main`, "& .MuiSvgIcon-root": { fontSize: 28 } }}>
+        {icon}
       </Box>
     </Box>
   );
@@ -87,12 +72,13 @@ export const StatCard = ({ icon, label, value, tone = "primary", hint, onClick, 
       onClick={onClick}
       aria-pressed={Boolean(selected)}
       aria-label={`${label}: ${value ?? "loading"}. Show only these runs.`}
-      sx={{
+      sx={(t) => ({
         display: "block",
         width: "100%",
-        borderRadius: `${taruviTokens.radius.xxl}px`,
-        "&:hover > div": { transform: "translateY(-2px)", boxShadow: taruviTokens.shadow.raised },
-      }}
+        borderRadius: `${taruviTokens.radius.md}px`,
+        "&:hover > div": { borderColor: t.palette[tone].main },
+        "&.Mui-focusVisible": { outline: `2px solid ${t.palette.primary.main}`, outlineOffset: 2 },
+      })}
     >
       {body}
     </ButtonBase>

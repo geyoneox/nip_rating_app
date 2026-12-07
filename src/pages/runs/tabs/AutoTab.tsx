@@ -43,6 +43,9 @@ type Props = {
   onRefresh: () => void;
 };
 
+/** Read by screen readers only (same rules as MUI's visuallyHidden). */
+const visuallyHidden = { border: 0, clip: "rect(0 0 0 0)", height: "1px", margin: "-1px", overflow: "hidden", padding: 0, position: "absolute", whiteSpace: "nowrap", width: "1px" } as const;
+
 type VRow = NipVehicle & { _res?: NipValidationResult; _vin: string };
 type Tone = "error" | "success" | "warning" | "info";
 
@@ -59,7 +62,7 @@ const Stat = ({
   tone?: Tone;
   tint?: Tone;
   icon?: ReactNode;
-  /** The four status cards (total, passed, failed, pending): taller, upper-case label, bigger number. */
+  /** The four status cards (total, passed, failed, pending): taller, with a bigger number. */
   large?: boolean;
 }) => (
   <Card
@@ -76,7 +79,7 @@ const Stat = ({
     <CardContent sx={{ px: 2, py: large ? 2.25 : 1.5, "&:last-child": { pb: large ? 2.25 : 1.5 } }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center">
         <Typography
-          variant={large ? "overline" : "body2"}
+          variant="body2"
           sx={{ fontWeight: 600, lineHeight: 1.4 }}
           color={tint ? `${tint}.dark` : "text.secondary"}
         >
@@ -84,7 +87,7 @@ const Stat = ({
         </Typography>
         {icon}
       </Stack>
-      <Typography variant={large ? "h2" : "h4"} component="p" sx={{ mt: 0.5 }} color={tone ? `${tone}.dark` : "text.primary"}>
+      <Typography variant={large ? "h3" : "h4"} component="p" sx={{ mt: 0.5, fontWeight: 600 }} color={tone ? `${tone}.dark` : "text.primary"}>
         {value}
       </Typography>
     </CardContent>
@@ -251,9 +254,9 @@ export const AutoTab = ({ run, vehicles, results, canEdit, onChanged, onError, o
       <Box
         component="section"
         aria-labelledby="vin-dashboard-title"
-        sx={{ p: 2.5, borderRadius: 2, border: 1, borderColor: "divider", bgcolor: (t) => alpha(t.palette.text.primary, 0.02) }}
+        sx={{ p: 2.5, borderRadius: 1, border: 1, borderColor: "divider", bgcolor: "background.paper" }}
       >
-        <Typography id="vin-dashboard-title" variant="h6" component="h2" sx={{ textTransform: "uppercase", letterSpacing: "0.04em" }}>
+        <Typography id="vin-dashboard-title" variant="h5" component="h2" sx={{ fontWeight: 600 }}>
           VIN Validation Status Dashboard
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1.5 }}>
@@ -281,7 +284,7 @@ export const AutoTab = ({ run, vehicles, results, canEdit, onChanged, onError, o
               Failure breakdown &amp; filters
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              (Click a pill to filter the vehicle table below)
+              (Click a reason to filter the vehicle table below)
             </Typography>
           </Stack>
           <Stack direction="row" flexWrap="wrap" gap={1} alignItems="center">
@@ -297,16 +300,16 @@ export const AutoTab = ({ run, vehicles, results, canEdit, onChanged, onError, o
                   label={
                     <Stack direction="row" alignItems="center" gap={1} component="span">
                       <span>{reason}</span>
+                      <Box component="span" sx={visuallyHidden}>:</Box>
                       <Box
                         component="span"
-                        aria-label={`${n} vehicles`}
-                        sx={{ minWidth: 22, px: 0.75, borderRadius: 999, textAlign: "center", fontWeight: 700, bgcolor: (t) => alpha(t.palette.common.black, 0.22) }}
+                        sx={{ minWidth: 22, px: 0.75, borderRadius: 0.5, textAlign: "center", fontWeight: 600, bgcolor: (t) => alpha(t.palette.common.black, 0.18) }}
                       >
                         {n}
                       </Box>
                     </Stack>
                   }
-                  sx={{ height: 34, fontSize: "0.8125rem", textTransform: "none", letterSpacing: 0 }}
+                  sx={{ height: 30 }}
                 />
               );
             })}
@@ -315,7 +318,7 @@ export const AutoTab = ({ run, vehicles, results, canEdit, onChanged, onError, o
                 variant="outlined"
                 label="Clear Filter ×"
                 onClick={() => setReasonFilter(null)}
-                sx={{ height: 34, fontSize: "0.8125rem", textTransform: "none", letterSpacing: 0 }}
+                sx={{ height: 30 }}
               />
             ) : null}
           </Stack>

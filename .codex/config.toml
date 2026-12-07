@@ -1,14 +1,14 @@
 model = "gpt-5.4-mini"
 
 [mcp_servers.taruvi]
-url = "http://tenant1.127.0.0.1.nip.io:8000/mcp/"
+url = "https://insurance.taruvi.cloud/mcp/"
 
 [mcp_servers.taruvi.http_headers]
 Accept = "application/json, text/event-stream"
 
 [mcp_servers.taruvi.env_http_headers]
-Authorization = "TARUVI_AUTH_HEADER"
-X-App-Slug = "VITE_TARUVI_APP_SLUG"
+Authorization = "Api-Key 3bf3f0c7f365063697df731da4fe0f5a4edf7c5af62c54d299079bbce8c16d4d"
+X-App-Slug = "nip_rating"
 
 [mcp_servers.context7]
 command = "npx"

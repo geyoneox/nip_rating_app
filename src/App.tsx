@@ -6,8 +6,8 @@ import {
   ErrorComponent,
   RefineSnackbarProvider,
   ThemedLayout,
-  useNotificationProvider,
 } from "@refinedev/mui";
+import { useClearNotificationProvider } from "./lib/useClearNotificationProvider";
 import Navkit from '@taruvi/navkit';
 import Box from "@mui/material/Box";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -82,7 +82,7 @@ const AppContent = () => {
                   app: taruviAppProvider,
                   user: taruviUserProvider,
                 }}
-                notificationProvider={useNotificationProvider}
+                notificationProvider={useClearNotificationProvider}
                 routerProvider={routerProvider}
                 authProvider={taruviAuthProvider}
                 // accessControlProvider={taruviAccessControlProvider} // Uncomment to enable Cerbos-based access control
@@ -136,7 +136,7 @@ const AppContent = () => {
                           initialSiderCollapsed={true}
                           childrenBoxProps={{ sx: { p: 0 } }}
                         >
-                          <Box sx={{ ml: { xs: 0, md: '72px' }, transition: 'margin-left 0.2s ease-in-out' }}>
+                          <Box sx={{ ml: { xs: 0, md: '72px' }, pb: { xs: 8, md: 0 }, transition: 'margin-left 0.2s ease-in-out' }}>
                             <ErrorBoundary>
                               <Outlet />
                             </ErrorBoundary>

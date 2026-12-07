@@ -24,32 +24,23 @@ const ICONS: Record<RunStatusLabel, ReactElement> = {
 export const StatusChip = ({
   run,
   size = "small",
-  onDark = false,
 }: {
   run: Pick<NipRun, "extraction_status" | "validation_status">;
   size?: "small" | "medium";
-  /** White chip with a coloured label, for use on the gradient page header. */
-  onDark?: boolean;
 }) => {
   const s = runStatus(run);
-  const tone = s.color === "default" ? "primary" : s.color;
   return (
     <Chip
       size={size}
       icon={ICONS[s.label]}
       label={s.label}
       color={s.color}
-      variant={s.color === "default" && !onDark ? "outlined" : "filled"}
-      sx={[
-        onDark && {
-          backgroundColor: "#fff",
-          color: (t) => t.palette[tone].dark,
-          "& .MuiChip-icon": { color: "inherit" },
-        },
-        s.label === "Validating" && {
-          "& .MuiChip-icon": { "@media (prefers-reduced-motion: no-preference)": { animation: `${spin} 1.4s linear infinite` } },
-        },
-      ]}
+      variant={s.color === "default" ? "outlined" : "filled"}
+      sx={
+        s.label === "Validating"
+          ? { "& .MuiChip-icon": { "@media (prefers-reduced-motion: no-preference)": { animation: `${spin} 1.4s linear infinite` } } }
+          : undefined
+      }
     />
   );
 };

@@ -200,6 +200,8 @@ export function statusToFilters(label: string): any[] {
     case "Cancelled":
       return [{ field: "validation_status", operator: "eq", value: "cancelled" }];
     case "Failed":
+      // Not sent to the data API as-is: it rejects OR filter trees with HTTP 400.
+      // The runs list builds Failed from two plain queries instead (see pages/runs/list.tsx).
       return [
         {
           operator: "or",

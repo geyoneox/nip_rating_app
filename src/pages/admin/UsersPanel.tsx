@@ -191,7 +191,7 @@ export const UsersPanel = () => {
               <TableRow>
                 <TableCell colSpan={6}>
                   <Typography variant="body2" color="text.secondary" sx={{ py: 2, textAlign: "center" }}>
-                    {search || role !== "all" ? "No one matches these filters." : "No people found."}
+                    {loading ? "Loading…" : search || role !== "all" ? "No one matches these filters." : "No people found."}
                   </Typography>
                 </TableCell>
               </TableRow>
