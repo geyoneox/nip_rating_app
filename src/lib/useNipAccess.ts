@@ -18,6 +18,19 @@ function roleNames(identity: any): string[] {
   return out;
 }
 
+export type NipRoleLabel = "Super Admin" | "Admin" | "Reviewer" | "User" | "No role yet";
+
+/** The person's highest NIP role in words, as shown in the profile menu and the People list. */
+export function nipRoleLabel(identity: any): NipRoleLabel {
+  const names = roleNames(identity);
+  const has = (r: string) => names.includes(r) || names.includes(`nip_rating-${r}`);
+  if (identity?.is_superuser || names.some((n) => /super[ -]?admin/i.test(n))) return "Super Admin";
+  if (has("nip_admin")) return "Admin";
+  if (has("nip_reviewer")) return "Reviewer";
+  if (has("nip_user")) return "User";
+  return "No role yet";
+}
+
 /** Roles allowed to see driver licence numbers and dates of birth. Change here if the rule changes. */
 export const SENSITIVE_VISIBLE_ROLES = ["nip_user", "nip_reviewer", "nip_admin"];
 

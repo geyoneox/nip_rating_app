@@ -41,23 +41,29 @@ import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { ListPageShell, PagerBar, StatCard, StatusChip } from "../../components";
 import { NewValidationModal } from "./NewValidationModal";
-import { FN, STATUS_FILTERS, callFn, fmtDate, pickTotal, statusToFilters, type NipRun } from "../../lib/nip";
+import {
+  ACTIVE_RUN_FILTER,
+  FAILED_EXTRACTION_FILTERS,
+  FAILED_VALIDATION_FILTERS,
+  FN,
+  STATUS_FILTERS,
+  callFn,
+  fmtDate,
+  pickTotal,
+  statusToFilters,
+  sumCounts,
+  type NipRun,
+} from "../../lib/nip";
 import { useNipAccess } from "../../lib/useNipAccess";
 
 const PAGE_SIZES = [10, 25, 50, 100];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Stable filter arrays, so the stat-card queries keep one query key each.
-const ACTIVE = { field: "lifecycle_status", operator: "eq", value: "active" };
-// "Failed" means extraction failed OR validation failed. The data API rejects OR filter
-// trees with HTTP 400 ("Query error"), so Failed is built from two plain AND queries that
-// never overlap: extraction failed, or validation failed while extraction did not.
-const FAILED_EXTRACTION = [ACTIVE, { field: "extraction_status", operator: "eq", value: "failed" }];
-const FAILED_VALIDATION = [
-  ACTIVE,
-  { field: "validation_status", operator: "eq", value: "failed" },
-  { field: "extraction_status", operator: "ne", value: "failed" },
-];
+// "Failed" is two plain queries (see FAILED_*_FILTERS in lib/nip): the data API rejects OR trees.
+const ACTIVE = ACTIVE_RUN_FILTER;
+const FAILED_EXTRACTION = FAILED_EXTRACTION_FILTERS;
+const FAILED_VALIDATION = FAILED_VALIDATION_FILTERS;
 const STAT_FILTERS: Record<string, any[]> = {
   total: [ACTIVE],
   extracted: [ACTIVE, ...statusToFilters("Extracted")],
@@ -68,8 +74,6 @@ const STAT_FILTERS: Record<string, any[]> = {
 };
 const NO_MATCH = { field: "id", operator: "eq", value: "00000000-0000-0000-0000-000000000000" };
 const MAX_FAILED_IDS = 200; // keeps the id list well inside URL limits
-const sumCounts = (a: number | string | undefined, b: number | string | undefined) =>
-  a === undefined || b === undefined ? undefined : typeof a === "number" && typeof b === "number" ? a + b : "—";
 
 /** Live count for one stat card: a one-row server query that only reads the total. */
 const useRunCount = (key: keyof typeof STAT_FILTERS): number | string | undefined => {

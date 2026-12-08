@@ -39,7 +39,7 @@ const GENERIC = /^(query error|error|bad request|request failed.*|network error)
  * "Error (status code: 400)". This rewrites it to say what failed, what the
  * code means and what to do, and keeps the technical detail at the end.
  */
-const clarify = (p: OpenNotificationParams): OpenNotificationParams => {
+export const clarify = (p: OpenNotificationParams): OpenNotificationParams => {
   // Refine's keys look like "nip_runs-useList-notification" or "users-useOne-notification".
   const m = /^(.+?)-(use[A-Za-z]+)-notification$/.exec(p.key ?? "");
   const code = Number(/status code: (\d+)/i.exec(p.message ?? "")?.[1]);

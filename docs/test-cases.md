@@ -25,3 +25,22 @@ Manual test plan. Use synthetic data only (no real insured, driver or licence de
 | 6 | Partly run | Vehicle deductible rules checked at function level. IM deductible rules (crane, limits) not run. |
 | 7 | Server side only | Assistant ran BA, IM, Drivers and default exports on run 2526 TABBED APP 4.pdf (BA 3 files, IM 6 files, Drivers 404 rows). Opening the files in Excel and checking cells, logo and dropdowns is not done. |
 | 8 | Passed | Run by the product owner in the browser (local dev server). Reported, not re-run by the assistant. |
+
+## Automated unit tests (2026-12-07)
+
+Run `npm test` (frontend, Vitest) and `npm run test:functions` (backend function rules, Python `unittest`). Neither talks to the Taruvi tenant: providers and `sdk_client` are not used, so these do not replace tests 1 to 8 above.
+
+| Area | File | What is checked |
+|------|------|-----------------|
+| Shared logic | `src/lib/nip.test.ts` | Run status badges and filters, Failed built without OR filters (every status combination), VIN format, placeholders, check digit, failure reasons, number and file-name cleaning, error messages, function result unwrapping, export download |
+| Error popups | `src/lib/useClearNotificationProvider.test.ts` | Popup title and text per status code and table |
+| Components | `src/components/components.test.tsx`, `WideTable.test.tsx` | Status chip, stat cards, pager, page header; table paging, cell edit save/cancel/error, read-only cases, row selection |
+| Upload | `src/pages/runs/NewValidationModal.test.tsx` | Drag and drop, file chooser, keyboard, type/size/empty/multiple-file checks, storage path, run creation, error messages |
+| AUTO tab | `src/pages/runs/tabs/AutoTab.test.tsx` | Dashboard counts, check digit warning, flags, failure filter, Validate all / selected / retry failed, reviewer view, edits through `nip_save_edits` |
+| Extraction summary | `src/pages/runs/ExtractionSummary.test.tsx` | Pages, parts, time, version kept, unread pages, sample-data notice |
+| Rating | `tests/functions/test_recompute_rating.py` | Worked examples 1 to 20 from `docs/rating-rules.md`, test 5 and 6 values, weight band edges, deductible tiers |
+| VINs | `tests/functions/test_validate_start.py` | Clean-up of I/O/Q and look-alike letters, check digit, fixes only when exactly one correction fits |
+| Exports | `tests/functions/test_exports.py` | BA columns (zip, capitals, leading zero, No answers), IM deductibles, crane class, Need/Needed, exclusions; drivers CSV quoting, formula blocking, duplicate keys |
+| Roles | `tests/functions/test_roles.py` | Default role on first sign-in, Super Admin checks, highest NIP role, input checks |
+
+The Python tests load the repo copies in `docs/functions/`. If a function is changed on the tenant without updating its repo copy, these tests do not see it.

@@ -37,20 +37,26 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
-    "archiver": "^7.0.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/node": "^20",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@typescript-eslint/eslint-plugin": "^8.57.2",
     "@typescript-eslint/parser": "^8.57.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "archiver": "^7.0.1",
     "eslint": "^9.25.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "jsdom": "^26.1.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.30.1",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^3.2.7"
   },
   "scripts": {
     "dev": "refine dev",
@@ -59,6 +65,9 @@
     "refine": "refine",
     "setup": "node setup-env.js",
     "deploy": "node scripts/deploy.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:functions": "py -m unittest discover -s tests/functions -v",
     "postinstall": "node scripts/generate-codex-agents.mjs; (npx -y skills add Taruvi-ai/taruvi-skills --skill '*' --agent claude-code codex kiro-cli -y 2>/dev/null) || echo \"[skills] fetch skipped (offline or CLI unavailable) — run 'npx skills add Taruvi-ai/taruvi-skills' manually\""
   },
   "browserslist": {

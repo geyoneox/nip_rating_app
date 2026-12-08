@@ -228,6 +228,27 @@ export function statusToFilters(label: string): any[] {
   }
 }
 
+/**
+ * "Failed" (extraction failed OR validation failed) as two plain AND filter lists that never
+ * overlap, because the data API rejects OR filter trees: extraction failed, or validation failed
+ * while extraction did not. Count both and add them; list the union of both id sets.
+ */
+export const ACTIVE_RUN_FILTER = { field: "lifecycle_status", operator: "eq", value: "active" };
+export const FAILED_EXTRACTION_FILTERS = [ACTIVE_RUN_FILTER, { field: "extraction_status", operator: "eq", value: "failed" }];
+export const FAILED_VALIDATION_FILTERS = [
+  ACTIVE_RUN_FILTER,
+  { field: "validation_status", operator: "eq", value: "failed" },
+  { field: "extraction_status", operator: "ne", value: "failed" },
+];
+
+/** Adds two stat counts: undefined while either loads, "—" when either failed to load. */
+export const sumCounts = (a: number | string | undefined, b: number | string | undefined) =>
+  a === undefined || b === undefined ? undefined : typeof a === "number" && typeof b === "number" ? a + b : "—";
+
+/** True when a filter list holds an OR/AND group, which the data API refuses. */
+export const hasLogicalFilter = (filters: any[]): boolean =>
+  filters.some((f) => f && !("field" in f) && (f.operator === "or" || f.operator === "and"));
+
 // ---------------------------------------------------------------------------
 // VIN rules (same as the validation start function)
 // ---------------------------------------------------------------------------
